@@ -1,27 +1,26 @@
 <div align="center">
 
-# GKI KernelSU SUSFS
+# GKI KernelSU SUSFS KPM
 
-**Automated GKI Kernel Builds | SukiSU-Nova / BakaSU / FinaSU + SUSFS Integration**
+**Automated GKI Kernel Builds | SukiSU-Nova (default) + SUSFS + KPM**
 
-[![Release](https://img.shields.io/github/v/release/LingLuo17/AnyKernel3?label=Release&style=flat-square&logo=github&logoColor=white&color=2ea44f)](https://github.com/LingLuo17/AnyKernel3/releases)
-[![Coolapk](https://img.shields.io/badge/Follow-Coolapk-3DDC84?style=flat-square&logo=android&logoColor=white)](http://www.coolapk.com/u/38407386)
-[<img src="https://img.shields.io/badge/Join-QQ%20Group-blue?style=flat-square&logo=github&logoColor=white">](https://qm.qq.com/q/PZIFvlcbqU)
-[![SukiSU-Nova](https://img.shields.io/badge/SukiSU--Nova-Supported-5AA300?style=flat-square)](https://git.nya.shirkneko.top:20003/shirkneko/SukiSU)
-[![BakaSU](https://img.shields.io/badge/BakaSU-Supported-5AA300?style=flat-square)](https://bakasu.org/)
-[![FinaSU](https://img.shields.io/badge/FinaSU-Supported-5AA300?style=flat-square)](https://github.com/LyraVoid/FinaSU)
+[![Kernel](https://img.shields.io/badge/Android%20GKI-12%20%E2%86%92%2017-3DDC84?style=flat-square&logo=android&logoColor=white)](#-supported-kernel-versions)
+[![KPM](https://img.shields.io/badge/KPM-Enabled%20by%20default-9B59B6?style=flat-square)](#%EF%B8%8F-kpm-kernel-patch-module)
+[![SukiSU-Nova](https://img.shields.io/badge/SukiSU--Nova-Default%20variant-5AA300?style=flat-square)](https://github.com/SukiSU-Nova/SukiSU-Nova)
 [![SUSFS](https://img.shields.io/badge/SUSFS-Integrated-E67E22?style=flat-square)](https://gitlab.com/simonpunk/susfs4ksu)
+[![License](https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square)](LICENSE)
 
-**English** | [简体中文](#chinese)
+**English** | [Tiếng Việt](#ti%E1%BA%BFng-vi%E1%BB%87t)
 
 </div>
 
 ## 📖 Introduction
 
-Built upon [AnyKernel3](https://github.com/osm0sis/AnyKernel3), this repository uses GitHub Actions to automatically compile Android GKI kernels. It integrates multiple KernelSU variants and SUSFS kernel-level spoofing solutions Add practical patches such as ZRAM and BBG.
+Built upon [AnyKernel3](https://github.com/osm0sis/AnyKernel3), this repository uses GitHub Actions to automatically compile Android GKI kernels with **[SukiSU-Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** (default KernelSU variant), **SUSFS** kernel-level hiding, and **KPM (Kernel Patch Module)** support enabled by default, plus practical patches such as ZRAM and BBG.
 
-- The build workflows are adapted from [zzh20188/GKI_KernelSU_SUSFS](https://github.com/zzh20188/GKI_KernelSU_SUSFS) and [Wild Kernels](https://github.com/WildKernels/GKI_KernelSU_SUSFS)
+- Build workflows are adapted from [zzh20188/GKI_KernelSU_SUSFS](https://github.com/zzh20188/GKI_KernelSU_SUSFS), [Wild Kernels](https://github.com/WildKernels/GKI_KernelSU_SUSFS) and [LingLuo17/AnyKernel3](https://github.com/LingLuo17/AnyKernel3)
 - Flashing rule: ***It can be flashed as long as the kernel version matches.***
+- ⚡ **Default build = SukiSU-Nova + KPM enabled + SUSFS on.** Change everything per-run in the workflow inputs.
 
 ## 📦 Supported Kernel Versions
 
@@ -41,18 +40,29 @@ Built upon [AnyKernel3](https://github.com/osm0sis/AnyKernel3), this repository 
 
 | Feature | Description |
 |:---|:---|
-| 🔐 KernelSU Variants | Supports SukiSU-Nova / BakaSU / FinaSU variants, selectable at build time |
-| 🔀 Manager Channel | Release: latest **stable** upstream Release (tag commit + same-version manager); Latest: the rolling `manager-ci` APK, with the kernel pinned to the main commit matching its version |
+| 🔐 KernelSU Variants | SukiSU-Nova (default) / BakaSU / FinaSU, selectable at build time |
+| ⚡ KPM | **On by default.** In-kernel [KPM](https://github.com/SukiSU-Nova/SukiSU-Nova) (Kernel Patch Module) support — see below |
 | 🙈 SUSFS | Kernel-level hiding working with KSU to complete environment spoofing |
+| 🔀 Manager Channel | Release: latest **stable** upstream Release (tag commit + same-version manager); Latest: the rolling `manager-ci` APK, with the kernel pinned to the main commit matching its version |
 | 💾 ZRAM LZ4 | ZRAM Compression Algorithm Patch |
 | 🛡️ BBG (Baseband Guard) | BBG patch to protect the baseband partitions from accidental wipe |
 | 🌐 Network enhancement | Optional network stack upgrade: BBRv3 backport where available (defaults to BBR v1 otherwise), full IPSet types up to 65534 sets, fq/fq_codel/cake qdisc, connmark, IPv6 NAT/masquerade, TTL/HopLimit match, WireGuard, CIFS |
 | 🔔 Re-Kernel | Optional Re-Kernel driver integration |
 | 🧷 NoMount | Optional [NoMount](https://github.com/maxsteeel/nomount) mount metamodule integration (needs the matching module flashed) |
-| ⚡ KPM | Optional KPM feature (SukiSU-Nova only, build-time patching handled by the manager) |
 | 🩹 CVE-2026-43499 | Optional automatic application of the rtmutex fix |
 | 📱 OnePlus Snapdragon 8 Elite / Gen5 Support | Optional: Add support for OnePlus Snapdragon 8 Elite / Gen5 processor |
 | 🐳 Droidspaces | Optional container support with NTSync kernel compatibility patch |
+
+## ⚡ KPM (Kernel Patch Module)
+
+KPM lets the SukiSU-Nova manager load small kernel-space patch modules that live-patch the running kernel (e.g. hiding hooks, tracepoints, behavior tweaks) **without rebuilding or reflashing the kernel**.
+
+- The kernel is built with `CONFIG_KPM=y` (KPM in-kernel support). Runtime patching/loading is done entirely from the **SukiSU-Nova manager** → KPM section.
+- **SukiSU-Nova**: fully supported (default variant). Keep `use_kpm = true` to build it in.
+- **BakaSU**: supported when the upstream declares `CONFIG_KPM`; otherwise the option is skipped with a warning and the build continues.
+- **FinaSU**: does not support KPM — the option is ignored with a warning.
+- Get `.kpm` modules from the SukiSU-Nova community and load them in the manager after flashing the kernel.
+- Turning `use_kpm` **off** explicitly disables the upstream default (`# CONFIG_KPM is not set`), useful for a stock-behaving kernel.
 
 ## 🚀 Usage
 
@@ -60,12 +70,16 @@ Built upon [AnyKernel3](https://github.com/osm0sis/AnyKernel3), this repository 
 2. Go to the **Actions** page and pick the workflow for your kernel version
 3. Click **Run workflow** and fill in the parameters as needed:
    - `android_version` / `kernel_version` / `sub_level` / `os_patch_level`
-   - `ksu_variant`: KernelSU variant (SukiSU-Nova / BakaSU / FinaSU)
+   - `ksu_variant`: KernelSU variant — default **SukiSU-Nova** (required for KPM)
+   - `use_kpm`: KPM support — default **on**
    - `build_channel`: manager channel
      - `正式 (Release)`: manager APK taken from the latest **stable** upstream Release (`prerelease=false`) and the kernel pinned to that release tag commit, so manager and kernel versions match exactly; when the upstream only ships rc/pre-releases (e.g. BakaSU), the newest official default-branch build is used and pinned instead
      - `最新 (HEAD)`: SukiSU-Nova uses its rolling `manager-ci` APK and pins the matching main commit; BakaSU/FinaSU use their newest official manager build and pin that build's commit, so kernel and manager never drift apart
      - Both channels print the selected channel, pinned commit and manager version in the logs and the run summary
-   - Feature switches: `enable_susfs`, `use_zram`, `use_bbg`, `use_net_enhance`, `use_kpm`, etc.
+   - Feature switches: `use_zram`, `use_bbg`, `use_net_enhance`, `use_rekernel`, etc.
+
+> 💡 A few option labels (`正式 (Release)`, `最新 (HEAD)`, `关闭`, `禁用SUSFS`, `禁用KSU`, `仅上传 AnyKernel3.zip`, `上传全部`) are kept in Chinese from upstream because the workflow logic compares those exact strings. Their meaning is explained in each input description.
+
 4. Once the build finishes, download the **Artifacts** from the run page:
    - `AnyKernel3.zip` — flashable zip (recommended; flash via custom Recovery or KSU)
    - `boot.img` / `boot-gz.img` / `boot-lz4.img` — boot images for each compression format
@@ -87,7 +101,7 @@ A commit is a hash string representing the state of a repository at a certain po
 
 **How to get a commit hash?**
 
-- SUSFS: [susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu) (GitLab → Repository → Commits)
+- SUSFS: [susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu) (GitLab → Repository → Commits); this repo's workflows pull SUSFS from the maintained fork [LingLuo17/susfs4ksu](https://github.com/LingLuo17/susfs4ksu)
 - SukiSU-Nova: [SukiSU-Nova](https://git.nya.shirkneko.top:20003/shirkneko/SukiSU) (commit history page)
 
 ## 🛠️ Recommended After Installation
@@ -100,7 +114,8 @@ A commit is a hash string representing the state of a repository at a certain po
 
 - [osm0sis/AnyKernel3](https://github.com/osm0sis/AnyKernel3)
 - [zzh20188/GKI_KernelSU_SUSFS](https://github.com/zzh20188/GKI_KernelSU_SUSFS) / [WildKernels/GKI_KernelSU_SUSFS](https://github.com/WildKernels/GKI_KernelSU_SUSFS)
-- [SukiSU-Nova](https://git.nya.shirkneko.top:20003/shirkneko/SukiSU) / [BakaSU](https://bakasu.org/) / [FinaSU](https://github.com/LyraVoid/FinaSU)
+- [LingLuo17/AnyKernel3](https://github.com/LingLuo17/AnyKernel3) — base of this repository, and [LingLuo17/susfs4ksu](https://github.com/LingLuo17/susfs4ksu) (SUSFS fork used by the workflows)
+- [SukiSU-Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) / [BakaSU](https://bakasu.org/) / [FinaSU](https://github.com/LyraVoid/FinaSU)
 - [SUSFS](https://gitlab.com/simonpunk/susfs4ksu)
 
 <div align="center">
@@ -120,7 +135,7 @@ A commit is a hash string representing the state of a repository at a certain po
 - I take no responsibility for any issues caused by flashing this kernel.
 
 <div align="center">
-  
+
 # **🚨 Proceed at your own risk!**
 
 </div>
@@ -129,26 +144,27 @@ A commit is a hash string representing the state of a repository at a certain po
 
 <div align="center">
 
-<a id="chinese"></a>
+<a id="tiếng-việt"></a>
 
-# GKI KernelSU SUSFS
+# GKI KernelSU SUSFS KPM
 
-**自动化构建 GKI 内核 | 集成 SukiSU-Nova/BakaSU/FinaSU + SUSFS**
+**Build GKI kernel tự động | SukiSU-Nova (mặc định) + SUSFS + KPM**
 
-[English](#gki-kernelsu-susfs) | **简体中文**
+[English](#gki-kernelsu-susfs-kpm) | **Tiếng Việt**
 
 </div>
 
-## 📖 简介
+## 📖 Giới thiệu
 
-本仓库基于 [AnyKernel3](https://github.com/osm0sis/AnyKernel3) 构建，通过 GitHub Actions 自动编译 **Android GKI 内核**，集成多种 KernelSU 变体与 SUSFS 内核级隐藏方案并附加 ZRAM、BBG等实用补丁。
+Dựa trên [AnyKernel3](https://github.com/osm0sis/AnyKernel3), repo này dùng GitHub Actions để tự động build **GKI kernel của Android** với biến thể KernelSU **[SukiSU-Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** (mặc định), ẩn root cấp kernel bằng **SUSFS**, và **KPM (Kernel Patch Module)** bật sẵn, kèm các patch thực dụng như ZRAM, BBG.
 
-- 构建工作流修改自 [zzh20188/GKI_KernelSU_SUSFS](https://github.com/zzh20188/GKI_KernelSU_SUSFS) 与 [Wild Kernels](https://github.com/WildKernels/GKI_KernelSU_SUSFS)
-- 刷入规则：***只要内核版本匹配即可刷入***
+- Workflow build được phát triển từ [zzh20188/GKI_KernelSU_SUSFS](https://github.com/zzh20188/GKI_KernelSU_SUSFS), [Wild Kernels](https://github.com/WildKernels/GKI_KernelSU_SUSFS) và [LingLuo17/AnyKernel3](https://github.com/LingLuo17/AnyKernel3)
+- Quy tắc flash: ***Kernel version khớp là flash được***
+- ⚡ **Build mặc định = SukiSU-Nova + KPM bật + SUSFS bật.** Toàn bộ có thể đổi qua input của workflow.
 
-## 📦 支持的内核版本
+## 📦 Các phiên bản kernel hỗ trợ
 
-| Android | 内核版本 | 手动触发工作流 |
+| Android | Kernel | Workflow thủ công |
 |:---:|:---:|:---:|
 | 12 | 5.10 | `kernel-a12-5-10.yml` |
 | 13 | 5.10 | `kernel-a13-5-10.yml` |
@@ -158,93 +174,70 @@ A commit is a hash string representing the state of a repository at a certain po
 | 15 | 6.6 | `kernel-a15-6-6.yml` |
 | 16 | 6.12 | `kernel-a16-6-12.yml` |
 | 17 | 6.18 | `kernel-a17-6-18.yml` |
-| 自定义 | 任意 | `kernel-custom.yml` |
+| Tuỳ chỉnh | Bất kỳ | `kernel-custom.yml` |
 
-## ✨ 功能特性
+## ⚡ KPM (Kernel Patch Module)
 
-| 特性 | 说明 |
-|:---|:---|
-| 🔐 KernelSU 变体 | 支持 SukiSU-Nova / BakaSU / FinaSU 变体，构建时按需选择 |
-| 🔀 构建管理器通道 | 正式：上游最新**正式版** Release（标签提交 + 同版本管理器），上游只有预发布版时改用官方默认分支最新上传构建；最新：锁定默认分支 HEAD，管理器取与 HEAD 版本一致的最新构建 |
-| 🙈 SUSFS | 内核级隐藏，配合 KSU 完成环境伪装 |
-| 💾 ZRAM LZ4 | ZRAM 压缩算法补丁 |
-| 🛡️ BBG 基带保护 | BBG（BaseBand Guard）补丁，保护基带分区，防止基带被意外擦除 |
-| 🌐 网络增强 | 可选网络栈增强：可用版本回移 BBRv3（无 backport 时退回 BBR v1）+ IPSet 全类型（集合上限 65534）+ fq/fq_codel/cake 队列 + connmark + IPv6 NAT/伪装 + TTL/HopLimit 匹配 + WireGuard + CIFS |
-| 🔔 Re-Kernel | 可选集成 Re-Kernel 驱动 |
-| 🧷 NoMount | 可选 [NoMount](https://github.com/maxsteeel/nomount) 挂载元模块集成（需自行刷入配套模块） |
-| ⚡ KPM | 可选开启 KPM 功能（仅 SukiSU-Nova 支持，修补由管理器侧完成） |
-| 🩹 CVE-2026-43499 | 可选自动应用 rtmutex 修复补丁 |
-| 📱 一加 骁龙8 Elite/Gen5 支持 | 可选添加一加 骁龙8 Elite/Gen5 处理器支持 |
-| 🐳 Droidspaces | 可选容器支持及 NTSync 内核兼容补丁 |
+KPM cho phép app **SukiSU-Nova manager** nạp các module patch không gian kernel để vá kernel đang chạy trực tiếp (hook ẩn root, tracepoint, chỉnh hành vi...) **không cần build lại hay flash lại kernel**.
 
-## 🚀 使用方法
+- Kernel được build với `CONFIG_KPM=y`. Việc vá/nạp module khi chạy hoàn toàn do **SukiSU-Nova manager** phụ trách (mục KPM).
+- **SukiSU-Nova**: hỗ trợ đầy đủ (biến thể mặc định), giữ `use_kpm = true`.
+- **BakaSU**: được hỗ trợ khi upstream khai báo `CONFIG_KPM`; nếu không có thì tuỳ chọn bị bỏ qua kèm cảnh báo, build vẫn tiếp tục.
+- **FinaSU**: không hỗ trợ KPM — tuỳ chọn bị bỏ qua kèm cảnh báo.
+- Tìm module `.kpm` từ cộng đồng SukiSU-Nova và nạp trong manager sau khi flash kernel.
+- Tắt `use_kpm` sẽ ghi đè mặc định của upstream (`# CONFIG_KPM is not set`) nếu bạn muốn kernel hành xử "chuẩn".
 
-1. **Fork 本仓库**（或直接使用本仓库）
-2. 进入 **Actions** 页面，选择对应内核版本的工作流
-3. 点击 **Run workflow**，按需填写参数：
+## 🚀 Cách dùng
+
+1. **Fork repo này** (hoặc dùng trực tiếp)
+2. Vào trang **Actions**, chọn workflow đúng phiên bản kernel của máy
+3. Bấm **Run workflow** và điền tham số:
    - `android_version` / `kernel_version` / `sub_level` / `os_patch_level`
-   - `ksu_variant`：KernelSU 变体（SukiSU-Nova / BakaSU / FinaSU）
-   - `build_channel`：构建管理器通道
-     - `正式 (Release)`：使用上游最新**正式版** Release（`prerelease=false`）的管理器 APK，内核检出该 Release 标签的同一提交，版本严格一致；上游只有 rc/预发布版时（如 BakaSU），改用官方默认分支最新上传构建并锁定该提交
-     - `最新 (HEAD)`：内核锁定默认分支 HEAD，管理器取与 HEAD 版本号一致的最新构建（不限分支，SukiSU-Nova / BakaSU 用官方 CI 构建，FinaSU 用最新 Release），避免内核与管理器版本错位
-     - 两个通道的日志与运行摘要（Summary）都会打印实际选用的通道、提交与管理器版本
-   - 功能开关：`enable_susfs`、`use_zram`、`use_bbg`、`use_net_enhance`、`use_kpm` 等
-4. 构建完成后，在本次运行页面下载 **Artifacts**：
-   - `AnyKernel3.zip` —— 卡刷包（推荐，配合自定义 Recovery 或 KSU 刷入）
-   - `boot.img` / `boot-gz.img` / `boot-lz4.img` —— 每种压缩格式的 boot 镜像
+   - `ksu_variant`: biến thể KernelSU — mặc định **SukiSU-Nova** (bắt buộc nếu muốn KPM)
+   - `use_kpm`: bật KPM — mặc định **bật**
+   - `build_channel`: kênh manager
+     - `正式 (Release)`: APK manager lấy từ Release **ổn định** mới nhất của upstream, kernel lock đúng commit của tag đó → manager và kernel luôn khớp phiên bản
+     - `最新 (HEAD)`: SukiSU-Nova dùng APK `manager-ci` rolling và lock commit main tương ứng; BakaSU/FinaSU dùng build manager chính thức mới nhất và lock đúng commit build đó
+   - Công tắc tính năng: `use_zram`, `use_bbg`, `use_net_enhance`, `use_rekernel`...
 
-> 💡 产物默认上传为 Actions Artifacts，不自动发布 Release；失败时会额外上传构建日志（`Build-Logs`）与补丁冲突记录（`Rejects`）供排查。
+> 💡 Một số nhãn tuỳ chọn (`正式 (Release)`, `最新 (HEAD)`, `关闭`, `禁用SUSFS`, `禁用KSU`, `仅上传 AnyKernel3.zip`, `上传全部`) giữ nguyên tiếng Trung từ upstream vì logic workflow so sánh đúng chuỗi đó. Ý nghĩa được giải thích trong mô tả của từng input.
 
-## 🔧 自定义提交配置
+4. Build xong, tải **Artifacts** ở trang run:
+   - `AnyKernel3.zip` — file flash (khuyến nghị; flash qua Recovery tuỳ chỉnh hoặc KSU)
+   - `boot.img` / `boot-gz.img` / `boot-lz4.img` — boot image theo từng định dạng nén
 
-通过 [`config/config`](config/config) 文件可以指定 SUSFS 和 SukiSU-Nova 使用特定的 commit。
+> 💡 Sản phẩm mặc định là Actions Artifacts, không tự publish Release. Run lỗi sẽ có thêm log build (`Build-Logs`) và bản ghi xung đột patch (`Rejects`) để debug.
 
-**什么是提交 (commit)？**
+## 🔧 Ghim commit tuỳ chỉnh
 
-提交是一串哈希字符串，代表仓库在某个时间点的状态。例如将 SukiSU-Nova 设为 `4b8644515fe6d87a109129e590ccd9d33a855dca`，即使用 1 月 30 日的 SukiSU-Nova 版本编译内核。
+File [`config/config`](config/config) cho phép ghim commit cụ thể cho SUSFS và SukiSU-Nova — hữu ích khi upstream update gây lỗi, hoặc khi SUSFS và SukiSU-Nova lệch phiên bản làm build fail. Hash commit lấy từ trang commit history của từng repo (xem phần English ở trên cho link).
 
-**为什么要指定提交？**
-
-- 当上游仓库更新引入 bug 或兼容性问题时，可回退到稳定版本
-- 当 SUSFS 与 SukiSU-Nova 版本不同步导致编译失败时，可手动指定兼容的版本
-
-**如何获取提交哈希？**
-
-- SUSFS：[susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu)（GitLab → Repository → Commits）
-- SukiSU-Nova：[SukiSU-Nova](https://git.nya.shirkneko.top:20003/shirkneko/SukiSU)（提交历史页面）
-
-## 🛠️ 安装后推荐
-### 🔧 Xposed 模块
-
-| 模块 | 说明 |
-|:---:|:---|
-| **FuseFixer** | [Unicode零宽修复模块](https://github.com/5ec1cff/FuseFixer) |
-
-## 🙏 致谢
+## 🙏 Lời cảm ơn
 
 - [osm0sis/AnyKernel3](https://github.com/osm0sis/AnyKernel3)
 - [zzh20188/GKI_KernelSU_SUSFS](https://github.com/zzh20188/GKI_KernelSU_SUSFS) / [WildKernels/GKI_KernelSU_SUSFS](https://github.com/WildKernels/GKI_KernelSU_SUSFS)
-- [SukiSU-Nova](https://git.nya.shirkneko.top:20003/shirkneko/SukiSU) / [BakaSU](https://bakasu.org/) / [FinaSU](https://github.com/LyraVoid/FinaSU)
+- [LingLuo17/AnyKernel3](https://github.com/LingLuo17/AnyKernel3) — nền của repo này, và [LingLuo17/susfs4ksu](https://github.com/LingLuo17/susfs4ksu) (fork SUSFS mà workflow đang dùng)
+- [SukiSU-Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) / [BakaSU](https://bakasu.org/) / [FinaSU](https://github.com/LyraVoid/FinaSU)
 - [SUSFS](https://gitlab.com/simonpunk/susfs4ksu)
 
 <div align="center">
 
-## ⚠️ 免责声明
+## ⚠️ Miễn trừ trách nhiệm
 
 </div>
 
-- 刷入内核不会使保修失效，但总有设备变砖的风险请务必:
-- 💾 备份你的数据
-- 🧠 在继续之前，了解风险
+- Flash kernel không làm mất bảo hành, nhưng luôn có rủi ro brick máy. Hãy nhớ:
+- 💾 Sao lưu dữ liệu
+- 🧠 Hiểu rủi ro trước khi tiếp tục
 
-- 请务必提前备份该系统的原Boot镜像。
+- Nhớ sao lưu **boot image gốc** của hệ thống trước khi flash.
 
-- 如果刷入 AnyKernel3 导致设备进入无限启动循环或无法启动，请进入 BootLoader 并重新刷入原Boot镜像。
+- Nếu flash AnyKernel3 khiến máy vào bootloop hoặc không boot được, vào BootLoader và flash lại boot image gốc.
 
-- 我不对刷写该内核所引发的任何问题负责。
+- Tôi không chịu trách nhiệm cho bất kỳ vấn đề nào do flash kernel gây ra.
 
 <div align="center">
-  
-# **🚨  请自行承担风险！**
+
+# **🚨 Tự chịu rủi ro khi sử dụng!**
 
 </div>

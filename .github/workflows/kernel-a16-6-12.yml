@@ -1,4 +1,4 @@
-name: 内核构建 - Android 16 (6.12)
+name: Kernel Build - Android 16 (6.12)
 
 permissions:
   contents: write
@@ -8,16 +8,16 @@ on:
   workflow_dispatch:
     inputs:
       kernelsu_variant:
-        description: "KernelSU 变体"
+        description: "KernelSU variant (KPM requires SukiSU-Nova)"
         required: true
         type: choice
         options:
           - SukiSU-Nova
           - BakaSU
           - FinaSU
-        default: FinaSU
+        default: SukiSU-Nova
       build_channel:
-        description: "构建管理器通道"
+        description: "Manager build channel"
         required: false
         type: choice
         options:
@@ -25,21 +25,21 @@ on:
           - "最新 (HEAD)"
         default: "正式 (Release)"
       version:
-        description: "自定义内核版本名"
+        description: "Custom kernel version name"
         required: false
         type: string
       build_time:
-        description: "自定义构建时间 (留空=自动获取当前北京时间) (示例 Tue Dec  1 08:10:00 UTC 2026)"
+        description: "Custom build time (empty = auto, Beijing time), e.g. Tue Dec  1 08:10:00 UTC 2026"
         required: false
         type: string
         default: ""
       use_kpm:
-        description: "KPM 功能（仅SukiSU-Nova支持，开启未修补）"
+        description: "KPM (Kernel Patch Module) in-kernel support (SukiSU-Nova/BakaSU; runtime patching is done by the manager)"
         required: true
         type: boolean
-        default: false
+        default: true
       droidspaces:
-        description: "Droidspaces 容器支持"
+        description: "Droidspaces container support"
         required: false
         type: choice
         options:
@@ -47,7 +47,7 @@ on:
           - "on"
         default: "off"
       artifact_upload_mode:
-        description: "构建产物上传模式"
+        description: "Artifact upload mode"
         required: true
         type: choice
         options:
@@ -55,7 +55,7 @@ on:
           - "上传全部"
         default: "仅上传 AnyKernel3.zip"
       ksu_mode:
-        description: "KernelSU / SUSFS 模式"
+        description: "KernelSU / SUSFS mode"
         required: true
         type: choice
         options:
@@ -64,42 +64,42 @@ on:
           - "禁用KSU"
         default: "关闭"
       droidspaces_ntsync:
-        description: "启用 Droidspaces 容器 NTSync 支持（需启用 Droidspaces）"
+        description: "Enable Droidspaces NTSync support (requires Droidspaces)"
         required: false
         type: boolean
         default: false
       use_zram:
-        description: "启用 ZRAM 压缩算法"
+        description: "Enable ZRAM LZ4 compression"
         required: true
         type: boolean
         default: false
       use_bbg:
-        description: "启用 BBG 基带保护"
+        description: "Enable BBG (BaseBand Guard) protection"
         required: true
         type: boolean
         default: false
       use_net_enhance:
-        description: "启用 网络增强 (BBRv3 + IPSet + Qdisc + CIFS)"
+        description: "Enable network enhancements (BBRv3 + IPSet + Qdisc + CIFS)"
         required: true
         type: boolean
         default: false
       use_rekernel:
-        description: "启用 Re-Kernel 驱动"
+        description: "Enable Re-Kernel driver"
         required: false
         type: boolean
         default: false
       use_nomount:
-        description: "启用 NoMount 挂载元模块（需自行刷入配套模块）"
+        description: "Enable NoMount mount metamodule (flash the matching module yourself)"
         required: false
         type: boolean
         default: false
       cve_2026_43499_patch:
-        description: "应用 CVE-2026-43499 rtmutex 修复链"
+        description: "Apply CVE-2026-43499 rtmutex fix chain"
         required: false
         type: boolean
         default: false
       supp_op:
-        description: "启用 一加 骁龙8 Elite/Gen5 支持"
+        description: "Enable OnePlus Snapdragon 8 Elite / Gen5 support"
         required: false
         type: boolean
         default: false
@@ -109,7 +109,7 @@ on:
         required: true
         type: string
       build_channel:
-        description: "构建通道（从 main.yml 传入；直接触发时取本工作流拉取的管理器来源）"
+        description: "Manager channel (passed from main.yml; direct runs resolve it here)"
         required: false
         type: string
         default: "正式 (Release)"
@@ -166,24 +166,24 @@ on:
         type: boolean
         default: false
       called_from_main:
-        description: "是否从 main.yml 调用（内部使用）"
+        description: "Called from main.yml (internal use)"
         required: false
         type: boolean
         default: false
       ksu_commit:
-        description: "官方最新上传构建的 KernelSU 提交（从 main.yml 传入；直接触发时自动取本工作流拉取的管理器构建）"
+        description: "KernelSU commit of the latest official manager build (from main.yml; auto-fetched on direct runs)"
         required: false
         type: string
         default: ""
 
       ksu_cert_size:
-        description: "FinaSU 管理器签名证书 DER 尺寸（从 main.yml 传入；直接触发时自动取本工作流拉取的管理器证书）"
+        description: "FinaSU manager signing cert DER size (from main.yml; auto-fetched on direct runs)"
         required: false
         type: string
         default: ""
 
       ksu_cert_hash:
-        description: "FinaSU 管理器签名证书 SHA256（从 main.yml 传入；直接触发时自动取本工作流拉取的管理器证书）"
+        description: "FinaSU manager signing cert SHA256 (from main.yml; auto-fetched on direct runs)"
         required: false
         type: string
         default: ""

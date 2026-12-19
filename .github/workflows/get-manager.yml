@@ -10,17 +10,17 @@ on:
         required: true
         type: string
       build_channel:
-        description: "构建通道：正式 (Release) 对齐官方发行版；最新 (HEAD) 跟随上游最新提交"
+        description: "Manager channel: 正式 (Release) = align with official release; 最新 (HEAD) = follow latest upstream commit"
         required: false
         type: string
         default: "正式 (Release)"
       ksu_mode:
-        description: "KernelSU / SUSFS 模式（关闭时下载 SUSFS 模块）"
+        description: "KernelSU / SUSFS mode (SUSFS module downloaded on 关闭)"
         required: false
         type: string
         default: "关闭"
       use_nomount:
-        description: "启用 NoMount 挂载元模块（启用时下载配套模块）"
+        description: "Enable NoMount mount metamodule (matching module auto-downloaded)"
         required: false
         type: boolean
         default: false
@@ -43,13 +43,13 @@ on:
       use_kpm:
         required: false
         type: boolean
-        default: false
+        default: true
       cve_2026_43499_patch:
         required: false
         type: boolean
         default: false
       droidspaces:
-        description: "Droidspaces 槽位（off/678/123/345）"
+        description: "Droidspaces slot (off/678/123/345)"
         required: false
         type: string
         default: "off"
@@ -62,12 +62,12 @@ on:
         type: string
         default: "仅上传 AnyKernel3.zip"
       version:
-        description: "自定义内核版本名（留空=默认）"
+        description: "Custom kernel version name (empty = default)"
         required: false
         type: string
         default: ""
       build_time:
-        description: "自定义构建时间（留空=自动获取当前北京时间）"
+        description: "Custom build time (empty = auto, Beijing time)"
         required: false
         type: string
         default: ""
@@ -81,23 +81,23 @@ on:
         value: ${{ jobs.get_ksu_manager.outputs.ksuVer }}
 
       managerVer:
-        description: "官方 Manager 构建的实测版本号"
+        description: "Observed version number of the official manager build"
         value: ${{ jobs.get_ksu_manager.outputs.managerVer }}
 
       ksuCommit:
-        description: "内核侧对齐用的提交 SHA（正式通道=Release 标签提交；最新通道=所选 CI 构建提交或 HEAD）"
+        description: "Commit SHA for kernel-side alignment (Release channel = release tag commit; HEAD channel = selected CI build commit or HEAD)"
         value: ${{ jobs.get_ksu_manager.outputs.ksuCommit }}
 
       channelTag:
-        description: "正式通道选用的 Release 标签（最新通道或回退时为空）"
+        description: "Release tag selected by the Release channel (empty on HEAD channel or fallback)"
         value: ${{ jobs.get_ksu_manager.outputs.channelTag }}
 
       managerCertSize:
-        description: "FinaSU 管理器签名证书 DER 尺寸（0x 十六进制，内核第二信任槽对齐用）"
+        description: "FinaSU manager signing cert DER size (0x hex, kernel secondary trust slot alignment)"
         value: ${{ jobs.get_ksu_manager.outputs.managerCertSize }}
 
       managerCertHash:
-        description: "FinaSU 管理器签名证书 SHA256（内核第二信任槽对齐用）"
+        description: "FinaSU manager signing cert SHA256 (kernel secondary trust slot alignment)"
         value: ${{ jobs.get_ksu_manager.outputs.managerCertHash }}
 
 jobs:
@@ -525,7 +525,7 @@ jobs:
           # 最新通道：先锁定默认分支 HEAD，再把管理器限定为「版本与该 HEAD 一致」的构建，
           # 避免出现内核 35249 / 管理器 35248 这种版本错位。
           # BakaSU/FinaSU 例外：不锁默认分支 HEAD，直接取 build-manager.yml 按创建时间
-          # 倒序的最新成功构建，内核锁定该构建提交，保证管理器与内核版本严格一致。
+          # 倒序的最新成功构建，内核锁定该构建提交，保证管理器与Kernel version严格一致。
           LATEST_PICK_BUILD=0
           if [ "$VARIANT" = "BakaSU" ] || [ "$VARIANT" = "FinaSU" ]; then
             LATEST_PICK_BUILD=1
@@ -960,7 +960,7 @@ jobs:
             echo "| NoMount 元模块 | $(flag "${{ inputs.use_nomount }}") |"
             echo "| \`CVE-2026-43499\` 修复 | $(flag "${{ inputs.cve_2026_43499_patch }}") |"
             echo "| 产物上传模式 | ${{ inputs.artifact_upload_mode }} |"
-            echo "| 自定义内核版本名 | ${VER_ROW} |"
+            echo "| Custom kernel version name | ${VER_ROW} |"
             echo "| 自定义构建时间 | ${TIME_ROW} |"
           } >> "$GITHUB_STEP_SUMMARY"
 

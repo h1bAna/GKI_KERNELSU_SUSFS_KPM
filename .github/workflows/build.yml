@@ -1,4 +1,4 @@
-name: 内核构建流程
+name: Kernel Build (Shared Workflow)
 
 permissions:
   contents: write
@@ -18,7 +18,7 @@ on:
         required: true
         type: string
       display_sub:
-        description: "LTS 构建的展示用子版本号（数据管线维护，仅用于运行/作业命名）"
+        description: "Display sub-level for LTS builds (maintained by the data pipeline; run/job naming only)"
         required: false
         type: string
         default: ""
@@ -31,22 +31,22 @@ on:
         required: true
         type: string
       build_channel:
-        description: "构建通道：正式 (Release) 对齐官方发行版；最新 (HEAD) 跟随上游最新提交（仅用于标识与摘要）"
+        description: "Manager channel: 正式 (Release) = align with official release; 最新 (HEAD) = follow latest upstream commit (label/summary only)"
         required: false
         type: string
         default: "正式 (Release)"
       ksu_commit:
-        description: "BakaSU 专用：KernelSU 检出到该提交以对齐官方最新上传构建（留空跟随 main HEAD）"
+        description: "BakaSU only: checkout KernelSU at this commit to match the latest official uploaded build (empty = follow main HEAD)"
         required: false
         type: string
         default: ""
       ksu_cert_size:
-        description: "FinaSU 专用：管理器签名证书 DER 尺寸（0x 十六进制，第二信任槽对齐用）"
+        description: "FinaSU only: manager signing cert DER size (0x hex, secondary trust slot alignment)"
         required: false
         type: string
         default: ""
       ksu_cert_hash:
-        description: "FinaSU 专用：管理器签名证书 SHA256（第二信任槽对齐用）"
+        description: "FinaSU only: manager signing cert SHA256 (secondary trust slot alignment)"
         required: false
         type: string
         default: ""
@@ -80,7 +80,7 @@ on:
       use_kpm:
         required: true
         type: boolean
-        default: false
+        default: true
       use_rekernel:
         required: false
         type: boolean
@@ -137,7 +137,7 @@ jobs:
           echo "       内核构建配置摘要"
           echo "========================================"
           echo "Android 版本  : ${{ inputs.android_version }}"
-          echo "内核版本      : ${{ inputs.kernel_version }}"
+          echo "Kernel version      : ${{ inputs.kernel_version }}"
           echo "子版本号      : ${{ inputs.sub_level }}"
           echo "补丁级别      : ${{ inputs.os_patch_level }}"
           echo "KSU 变体      : ${{ inputs.ksu_variant }}"
@@ -402,7 +402,7 @@ jobs:
           echo "NAME_SUBLEVEL=$NAME_SUBLEVEL" >> $GITHUB_ENV
 
       # 以同步后的实际 SUBLEVEL 判断，避免对已包含上游修复的 LTS 重复打补丁
-      - name: 自动应用 CVE-2026-43499 rtmutex 修复链
+      - name: 自动Apply CVE-2026-43499 rtmutex fix chain
         if: inputs.cve_2026_43499_patch
         working-directory: ${{ env.KERNEL_ROOT }}/common
         run: |
@@ -569,7 +569,7 @@ jobs:
                   echo "::error::无法从 SukiSU 上游 API 验证提交 $KSU_COMMIT"
                   exit 1
                 fi
-                echo "SukiSU-Nova 内核版本由上游按 main 提交数计算（$((30000 + SUKISU_MAIN_COMMIT_COUNT + 996))），与管理器 $KSU_COMMIT 一致"
+                echo "SukiSU-Nova Kernel version由上游按 main 提交数计算（$((30000 + SUKISU_MAIN_COMMIT_COUNT + 996))），与管理器 $KSU_COMMIT 一致"
               fi
               SUKISU_RELEASE_TAG=$(curl -fsSL --retry 2 --max-time 15 "$SUKISU_API/releases/latest" 2>/dev/null \
                 | grep -o '"tag_name":"[^"]*"' | head -1 | cut -d'"' -f4 | sed 's/^v//' || true)
@@ -900,7 +900,7 @@ jobs:
               PATCH_FILE="$DROIDSPACES_PATCHES/below-kernel-6.12/001.GKI-below-6.12-fix_sysvipc_kabi_${SLOT_NAME}.patch"
               ;;
             *)
-              echo "::warning::Droidspaces: 未适配的内核版本 $KERNEL_VER，跳过补丁"
+              echo "::warning::Droidspaces: 未适配的Kernel version $KERNEL_VER，跳过补丁"
               exit 0
               ;;
           esac
@@ -981,7 +981,7 @@ jobs:
           enable_config_if_defined CONFIG_IP_SET_HASH_NET
           enable_config_if_defined CONFIG_NETFILTER_XT_SET
 
-          # REJECT 目标在不同内核版本上的符号名可能不同，按实际存在的配置启用
+          # REJECT 目标在不同Kernel version上的符号名可能不同，按实际存在的配置启用
           enable_config_if_defined CONFIG_NETFILTER_XT_TARGET_REJECT
           enable_config_if_defined CONFIG_IP_NF_TARGET_REJECT
 
@@ -1751,15 +1751,31 @@ jobs:
           fi
 
           # BakaSU 上游改名后 Kconfig 默认值去掉了 @%REPO_NAME%，显式加回模板，
-          # 配合 ksu_post_setup.sh 的 REPO_NAME := LingLuo 改写，管理器才能显示 @LingLuo 后缀
+          # 配合 ksu_post_setup.sh 的 REPO_NAME := hibana 改写，管理器才能显示 @hibana 后缀
           if [ "${{ inputs.ksu_variant }}" == "BakaSU" ] && [ "${{ inputs.ksu_mode }}" != "禁用KSU" ]; then
             echo 'CONFIG_KSU_FULL_NAME_FORMAT="%TAG_NAME%-%COMMIT_SHA%@%REPO_NAME%"' >> "$DEFCONFIG"
           fi
 
-          if [ "${{ inputs.ksu_variant }}" == "SukiSU-Nova" ] || [ "${{ inputs.ksu_variant }}" == "BakaSU" ]; then
+          # KSU 被禁用时源码树里没有 KernelSU，KPM 选项不适用，照 FinaSU 的方式忽略
+          if [ "${{ inputs.ksu_mode }}" == "禁用KSU" ]; then
+            if [ "${{ inputs.use_kpm }}" == "true" ]; then
+              echo "::warning title=KPM 不适用::已禁用 KernelSU，KPM 选项已忽略，继续构建"
+              if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+                echo "" >> "$GITHUB_STEP_SUMMARY"
+                echo "> ⏭️ **KPM** 已忽略：KernelSU 已禁用（构建未中断）" >> "$GITHUB_STEP_SUMMARY"
+              fi
+            fi
+          elif [ "${{ inputs.ksu_variant }}" == "SukiSU-Nova" ] || [ "${{ inputs.ksu_variant }}" == "BakaSU" ]; then
             if [ "${{ inputs.use_kpm }}" == "true" ]; then
               if grep -RqsE '^[[:space:]]*config[[:space:]]+KPM([[:space:]]|$)' common KernelSU 2>/dev/null; then
                 echo "CONFIG_KPM=y" >> "$DEFCONFIG"
+              elif [ "${{ inputs.ksu_variant }}" == "BakaSU" ]; then
+                # BakaSU 是否携带 KPM 取决于上游；缺声明时忽略而不是让构建失败
+                echo "::warning title=KPM 不适用::BakaSU 当前代码未声明 CONFIG_KPM，已忽略该选项继续构建"
+                if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+                  echo "" >> "$GITHUB_STEP_SUMMARY"
+                  echo "> ⏭️ **KPM** 已忽略：BakaSU 变体当前不支持 KPM（构建未中断）" >> "$GITHUB_STEP_SUMMARY"
+                fi
               else
                 echo "错误: 已请求启用 KPM，但当前 KernelSU 代码未声明 CONFIG_KPM" >&2
                 exit 1
@@ -2018,9 +2034,9 @@ jobs:
 
           {
             echo "Android 版本: ${{ inputs.android_version }}"
-            echo "内核版本: ${{ inputs.kernel_version }}.${{ inputs.sub_level }}"
+            echo "Kernel version: ${{ inputs.kernel_version }}.${{ inputs.sub_level }}"
             echo "安全补丁级别: ${{ inputs.os_patch_level }}"
-            echo "KernelSU 变体: ${{ inputs.ksu_variant }}"
+            echo "KernelSU variant (KPM requires SukiSU-Nova): ${{ inputs.ksu_variant }}"
             echo "配置名称: ${CONFIG:-未知}"
             echo "Git 提交: $GITHUB_SHA"
             echo "工作流地址: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
