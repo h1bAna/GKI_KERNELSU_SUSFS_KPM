@@ -321,6 +321,11 @@ on:
           - "正式 (Release)"
           - "最新 (HEAD)"
         default: "正式 (Release)"
+      ksu_commit:
+        description: "Pin SukiSU-Nova kernel version to an upstream main commit (KSU version = 30000 + commit count + 996, e.g. 936ec8d0 → 35196); BakaSU/FinaSU checkout this commit. Empty = follow the manager channel"
+        required: false
+        type: string
+        default: ""
 
       # ==================== 可选配置 ====================
       version:
@@ -575,8 +580,9 @@ jobs:
       ksu_variant: ${{ inputs.kernelsu_variant }}
       build_channel: ${{ inputs.build_channel }}
       # 内核侧 KernelSU 检出到官方最新上传 Manager 构建的同一提交，
-      # 使内核 KSU 版本与拉取的管理器安装包严格一致（BakaSU / FinaSU 生效）
-      ksu_commit: ${{ needs.get-ksu-manager.outputs.ksuCommit }}
+      # 使内核 KSU 版本与拉取的管理器安装包严格一致（BakaSU / FinaSU 生效）；
+      # 手动传入 ksu_commit 时优先生效（SukiSU-Nova 用它固定内核 KSU 版本号）
+      ksu_commit: ${{ inputs.ksu_commit || needs.get-ksu-manager.outputs.ksuCommit }}
       ksu_cert_size: ${{ needs.get-ksu-manager.outputs.managerCertSize }}
       ksu_cert_hash: ${{ needs.get-ksu-manager.outputs.managerCertHash }}
       version: ${{ inputs.version || '' }}
